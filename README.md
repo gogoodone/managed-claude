@@ -25,7 +25,7 @@ Everything goes through two Squid proxies: one on the laptop (allowlist), one on
               ├─ no  ──► 403 blocked
               └─ yes ──► bastion Squid: valid certificate?
                            ├─ no  ──► TLS refused
-                           └─ yes ──► connect, logged as you@cleavis.eu
+                           └─ yes ──► connect, logged as the person's email
 ```
 
 ## Commands
