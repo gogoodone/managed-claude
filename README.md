@@ -31,18 +31,11 @@ Everything goes through two Squid proxies: one on the laptop (allowlist), one on
 ## Commands
 
 ```bash
-# once a day: Google sign-in, get a 24 h certificate for the gateway
-step ca certificate me gateway/certs/client.crt gateway/certs/client.key \
-  --ca-url https://bastion.cleavis.eu:8443 --root ca.crt --provisioner google -f
-docker compose restart gateway
-
 docker compose up -d --build              # start
 docker compose exec -it claude claude     # open Claude (first time: log in)
 docker compose logs -f gateway            # see what is allowed / blocked
 docker compose down                       # stop
 ```
-
-`ca.crt` is the CA's public certificate, from `https://bastion.cleavis.eu:8443/roots.pem`. Put a copy in `gateway/certs/ca.crt` too.
 
 Your project files go in `./workspace` (it is `/workspace` inside the container).
 
