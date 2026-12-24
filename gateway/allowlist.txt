@@ -2,3 +2,4 @@
 .anthropic.com
 .claude.ai
 .claude.com
+api.ipify.org

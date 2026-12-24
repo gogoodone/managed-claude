@@ -1,27 +1,55 @@
-# claude-workplace
+# managed-claude
 
-Claude Code in a container whose only way out is an allowlisting gateway.
+Claude Code runs in a container that cannot reach the internet on its own.
+Everything goes through a gateway that lets out only allowed domains.
+
+## How it works
 
 ```
-workplace (Claude Code) --claude-net (internal, no route out)--> gateway (Squid) --egress--> internet
+ Mac
+ ┌─────────────────────────────────────────────────┐
+ │                                                 │
+ │   ./workspace  (your files)                     │
+ │        │                                        │
+ │        │ shared folder                          │
+ │        ▼                                        │
+ │  ┌─────────────┐   claude-net    ┌─────────┐    │
+ │  │   claude    │  (no way out)   │ gateway │────┼──► internet
+ │  │ Claude Code │────────────────►│  Squid  │    │    (allowed domains only)
+ │  └─────────────┘                 └─────────┘    │
+ │                                                 │
+ └─────────────────────────────────────────────────┘
 ```
 
-- `claude-net` is a Docker `internal` network: no default route, no external DNS. Tools that ignore the proxy fail.
-- `gateway` forwards only domains in `gateway/allowlist.txt`. HTTPS passes as CONNECT tunnels, nothing is decrypted.
-- Claude login lives in the `claude-config` volume, not on the host filesystem.
-- `./workspace` on the host is `/workspace` in the container.
+```
+ claude  ──►  gateway  ──►  allowlist.txt has the domain?
+                              ├─ yes ──► connect
+                              └─ no  ──► 403 blocked
+```
 
-## Run
+## Commands
 
 ```bash
-docker compose up -d --build
-docker compose exec -it workplace claude
+docker compose up -d --build              # start
+docker compose exec -it claude claude     # open Claude (first time: log in)
+docker compose logs -f gateway            # see what is allowed / blocked
+docker compose down                       # stop
 ```
 
-Watch what Claude reaches and what is denied:
+Your project files go in `./workspace` (it is `/workspace` inside the container).
+
+## Allowlist
+
+`gateway/allowlist.txt` lists the only domains the container can reach:
+
+```
+.anthropic.com    Claude API
+.claude.ai        login
+.claude.com       login
+```
+
+A leading dot also covers subdomains. To allow another domain, add a line and run:
 
 ```bash
-docker compose logs -f gateway
+docker compose restart gateway
 ```
-
-Allow a domain: add it to `gateway/allowlist.txt`, then `docker compose restart gateway`.

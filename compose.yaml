@@ -1,4 +1,4 @@
-name: claude-workplace
+name: managed-claude
 
 networks:
   claude-net:
@@ -14,10 +14,11 @@ services:
     networks: [claude-net, egress]
     volumes:
       - ./gateway/allowlist.txt:/etc/squid/allowlist.txt:ro
+      - ./gateway/certs:/etc/squid/certs:ro   # this person's client certificate; not visible to the claude container
     restart: unless-stopped
 
-  workplace:
-    build: ./workplace
+  claude:
+    build: ./claude
     networks: [claude-net]
     depends_on: [gateway]
     environment:
