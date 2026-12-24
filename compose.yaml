@@ -1,0 +1,30 @@
+name: claude-workplace
+
+networks:
+  claude-net:
+    internal: true   # no route out: the gateway is the only way to the internet
+  egress: {}
+
+volumes:
+  claude-config: {}  # Claude login and settings; never on the host filesystem
+
+services:
+  gateway:
+    build: ./gateway
+    networks: [claude-net, egress]
+    volumes:
+      - ./gateway/allowlist.txt:/etc/squid/allowlist.txt:ro
+    restart: unless-stopped
+
+  workplace:
+    build: ./workplace
+    networks: [claude-net]
+    depends_on: [gateway]
+    environment:
+      HTTPS_PROXY: http://gateway:3128
+      HTTP_PROXY: http://gateway:3128
+      NO_PROXY: localhost,127.0.0.1
+    volumes:
+      - claude-config:/home/dev/.claude
+      - ./workspace:/workspace
+    restart: unless-stopped

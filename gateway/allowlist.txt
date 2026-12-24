@@ -1,0 +1,4 @@
+# One domain per line; a leading dot also covers subdomains. Reload: docker compose restart gateway
+.anthropic.com
+.claude.ai
+.claude.com
